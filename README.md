@@ -6,6 +6,9 @@ Showroom 3D e simulatore di guida di un'auto inventata, nel browser. Fatto con [
 - **Guida**: sei circuiti, guida libera o gara di 3 giri contro cinque avversari, giorno e notte, pioggia e nevicata.
 - **Incidenti**: ammaccature, pezzi che si staccano, esplosione con fuoco e scintille; il pilota vola fuori dall'auto. Oppure modalità invincibile.
 - **Gara**: gli avversari subiscono urti, testacoda e danni; chi esplode finisce nell'elenco "Fuori gara". Spingere un avversario contro il guardrail costa 5 secondi, 10 se lo elimini.
+- **Traiettoria ideale**: una guida trasparente sull'asfalto, verde, gialla o rossa secondo la velocità; si può nascondere.
+- **Rientro**: chi esplode in gara riparte dal via al giro successivo, con conto alla rovescia, quando gli altri hanno completato il giro.
+- **Nome e numero** di gara sulla carrozzeria.
 - **Con gli amici**: fino a sei piloti, con un link di invito e bot nei posti liberi.
 - **Suoni**: menu con un volume separato per motore, avversari, pioggia, vento, gomme e urti.
 - **Telefono**: comandi touch, sterzo a frecce o volante, gas automatico.
@@ -40,7 +43,7 @@ Poi apri http://localhost:8000. Serve la connessione: Three.js e il carattere ar
 
 Dal garage: *Gioca con gli amici*, *Crea una stanza*, *Copia il link di invito*. Chi crea la stanza sceglie circuito e bot, e deve tenere la pagina aperta: il suo browser fa da arbitro.
 
-I browser si collegano direttamente fra loro (WebRTC) tramite il servizio pubblico gratuito di [PeerJS](https://peerjs.com), senza account. In queste gare le auto si attraversano: niente urti fra piloti, i danni contano solo contro il guardrail.
+I browser si collegano direttamente fra loro (WebRTC) tramite il servizio pubblico gratuito di [PeerJS](https://peerjs.com), senza account. Ogni ospite conferma con *Sono pronto*: solo allora la gara può partire. Chi crea la stanza decide se gli urti fra le auto sono attivi; se li disattiva, le auto si attraversano e i danni contano solo contro il guardrail.
 
 ## Struttura
 

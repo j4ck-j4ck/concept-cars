@@ -55,7 +55,7 @@ export class Damage {
     this.kit.visible = false; return this.kit;
   }
   // stesso materiale, visibile da entrambi i lati e annerito dal fuoco
-  both(m) { let q = this.mats.get(m); if (!q) { q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = () => 'pz' + m.uuid; if (!m.transparent) q.side = THREE.DoubleSide; q.userData = { c: q.color?.clone(), src: m }; this.mats.set(m, q); } return q; }
+  both(m) { this.mats ||= new Map(); let q = this.mats.get(m); if (!q) { q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = () => 'pz' + m.uuid; if (!m.transparent) q.side = THREE.DoubleSide; q.userData = { c: q.color?.clone(), src: m }; this.mats.set(m, q); } return q; }
   drop() { if (!this.kit) return; this.kit.removeFromParent(); this.pre.forEach(b => b.g.children.forEach(o => o.geometry.dispose())); this.mats.forEach(m => m.dispose()); this.kit = null; this.pre = []; }
   // meccanica e abitacolo: gruppi di pezzi veri presi dall'auto, uniti per vicinanza
   parts(list, toWorld) {
@@ -107,6 +107,6 @@ else{float s=b.x*17.;u.x+=(fb(vec2(u.y*2.4-T*1.9+s,s))-.5)*.42*u.y;float w=mix(.
 
 // divide la carrozzeria di un avversario (già unita per materiale) negli stessi pannelli: { nome, centro, ingombro, geometrie }
 export function split(geo) {
-  const bin = new Map(), n = new THREE.Vector3(); for (const m in geo) { const P = geo[m].attributes.position.array, N = geo[m].attributes.normal.array; for (let i = 0; i < P.length; i += 9) { const x = (P[i] + P[i + 3] + P[i + 6]) / 3, y = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3, k = m === 'glass' ? 'vetro' + Math.floor(x / .6) + (z > 0) : panel(x, y, z); let e = bin.get(k); if (!e) bin.set(k, e = {}); const b = e[m] ||= { p: [], n: [] }; for (let j = 0; j < 9; j++) { b.p.push(P[i + j]); b.n.push(N[i + j]); } } }
+  const bin = new Map(), n = new THREE.Vector3(); for (const m in geo) { const G = geo[m].index ? geo[m].toNonIndexed() : geo[m], P = G.attributes.position.array, N = G.attributes.normal.array; for (let i = 0; i < P.length; i += 9) { const x = (P[i] + P[i + 3] + P[i + 6]) / 3, y = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3, k = m === 'glass' ? 'vetro' + Math.floor(x / .6) + (z > 0) : panel(x, y, z); let e = bin.get(k); if (!e) bin.set(k, e = {}); const b = e[m] ||= { p: [], n: [] }; for (let j = 0; j < 9; j++) { b.p.push(P[i + j]); b.n.push(N[i + j]); } } }
   const out = []; for (const [k, e] of bin) { const box = new THREE.Box3(), c = new THREE.Vector3(), q = {}; let tot = 0; for (const m in e) { tot += e[m].p.length; for (let i = 0; i < e[m].p.length; i += 3) box.expandByPoint(n.fromArray(e[m].p, i)); } if (tot < 90) continue; box.getCenter(c); for (const m in e) { const p = new Float32Array(e[m].p); for (let i = 0; i < p.length; i += 3) { p[i] -= c.x; p[i + 1] -= c.y; p[i + 2] -= c.z; } q[m] = new THREE.BufferGeometry(); q[m].setAttribute('position', new THREE.BufferAttribute(p, 3)); q[m].setAttribute('normal', new THREE.BufferAttribute(new Float32Array(e[m].n), 3)); } out.push({ k, c, q, h: box.getSize(new THREE.Vector3()).multiplyScalar(.5) }); } return out;
 }

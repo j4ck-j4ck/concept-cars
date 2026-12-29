@@ -35,6 +35,10 @@ vec4 T4(vec4 a){return vec4(a.xy*2.-1.,a.z,a.w*2.);}
 vec4 flat2(sampler2D s,vec2 p,float m){return T4(texture2D(s,p/m));}
 vec3 bumpY(vec3 n,vec2 g,float k){return normalize(n+vec3(-g.x,0.,-g.y)*-k);}
 // triplanare per rocce e pareti senza coordinate
+#ifdef LITE
+vec4 tri(sampler2D s,vec3 p,vec3 n,float m,float k,out vec3 o){vec3 w=abs(n);bool y=w.y>.6,x=w.x>w.z;vec4 a=T4(texture2D(s,(y?p.xz:x?p.zy:p.xy)/m));o=normalize(n+k*(y?vec3(a.x,0.,a.y):x?vec3(0.,a.y,a.x):vec3(a.x,a.y,0.)));return a;}
+#else
 vec4 tri(sampler2D s,vec3 p,vec3 n,float m,float k,out vec3 o){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec4 a=T4(texture2D(s,p.zy/m)),b=T4(texture2D(s,p.xz/m)),c=T4(texture2D(s,p.xy/m));o=normalize(n+k*(vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z));return a*w.x+b*w.y+c*w.z;}
+#endif
 // con coordinate uv in metri: tangenti dalle derivate
 vec4 onUv(sampler2D s,vec2 u,float m,float k,inout vec3 n){vec4 a=T4(texture2D(s,u/m));vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 ux=dFdx(u),uy=dFdy(u);vec3 T=dx*uy.y-dy*ux.y,B=dy*ux.x-dx*uy.x;float l=max(dot(T,T),dot(B,B));if(l>0.){float q=inversesqrt(l)*sign(ux.x*uy.y-uy.x*ux.y);n=normalize(n+k*(T*q*a.x+B*q*a.y));}return a;}`;
