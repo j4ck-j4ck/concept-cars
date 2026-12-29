@@ -8,7 +8,7 @@ import { canvas, tex } from './materials.js';
 import { drop, ramp, RAIL } from './track.js';
 
 export const LAPS = 3, LINE = 12, G = 9.81;
-export const LEVEL = { facile: .52, medio: .66, difficile: .84 };
+export const LEVEL = { facile: .43, medio: .57, difficile: .70 };
 const WHO = [{ n: 'Bianca', c: '#d8d4c8', st: 0, k: 1.0, m: 1 }, { n: 'Nico', c: '#b3131b', st: 1, k: .988, m: 0 }, { n: 'Greta', c: '#1746b8', st: 0, k: .975, m: 3 }, { n: 'Tito', c: '#e8a20c', st: 1, k: .962, m: 5 }, { n: 'Leo', c: '#5b2a86', st: 0, k: .95, m: 4 }];
 const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -21,8 +21,8 @@ export function profile(T, mu) {
   return { line, v };
 }
 
-function rivalModel(M, Z) {
-  const L = {}; for (const k in M) L[k] = M[k]; const { root, wings, struts, livery, warp } = buildBody(L, true, Z); root.updateMatrixWorld(true); wings.forEach((g, i) => g.visible = i === Z.def.wing || (i === 0 && Z.def.wing === 1)); struts.forEach(o => o.visible = Z.def.wing < 2);
+export function rivalModel(M, Z, wing = Z.def.wing) {
+  const L = {}; for (const k in M) L[k] = M[k]; const { root, wings, struts, livery, warp } = buildBody(L, true, Z); root.updateMatrixWorld(true); wings.forEach((g, i) => g.visible = i === wing || (i === 0 && wing === 1)); struts.forEach(o => o.visible = wing < 2);
   const name = new Map(Object.entries(M).map(([k, m]) => [m, k])), to = k => ({ paint: 'paint', stripe: 'stripe', carbon: 'dark', gloss: 'dark', mesh: 'dark', wall: 'dark', blackDS: 'dark', liner: 'dark', dark: 'dark', glass: 'glass', tail: 'tail', tailDim: 'tail', drl: 'drl', lens: 'drl', gold: 'gold', goldDS: 'gold', steel: 'gold', mirror: 'gold', rubber: 'dark', leather: 'dark', leatherDark: 'dark', carpet: 'dark' }[k]), out = {};
   const seen = o => { while (o) { if (!o.visible) return false; o = o.parent; } return true; }, liv = livery.map(a => new Set(a));
   root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !seen(o)) return; const k = name.get(o.material); let t = to(k); if (k === 'black' && (o.geometry.type === 'BoxGeometry' || o.geometry.type === 'ExtrudeGeometry')) t = 'dark'; if (!t) return; if (liv[0].has(o) || liv[1].has(o)) { if (k !== 'stripe') return; t = liv[0].has(o) ? 'st0' : 'st1'; } let q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) return; for (const n of Object.keys(q.attributes)) if (n !== 'position' && n !== 'normal') q.deleteAttribute(n); (out[t] ||= []).push(q); });
@@ -80,8 +80,9 @@ export class Race {
   contact() {
     const c = this.car; for (const r of this.cars) {
       let a = r.prog - this.me.prog; if (Math.abs(a) > 6) continue; const b = r.d - c.at.d, px = 4.55 - Math.abs(a), pd = 1.98 - Math.abs(b); if (px <= 0 || pd <= 0 || (r.y != null && Math.abs(r.y - c.y) > 1.1)) continue; const cu = c.u, al = c.tx * Math.cos(c.psi) - c.tz * Math.sin(c.psi);
-      if (pd < px * .55) { const s = Math.sign(b) || 1, push = pd * .5; r.d = cl(r.d + s * push, -RAIL + 1, RAIL - 1); r.vd += s * 1.6; c.x += c.tz * s * push; c.z -= c.tx * s * push; c.v += s * .7 * Math.sign(al); c.u *= .998; c.hit = Math.max(c.hit, .25); }
-      else { const front = a > 0, dv = front ? cu * al - r.v : r.v - cu * al; if (dv > 0) { const e = dv * .62; if (front) { c.u -= e * Math.sign(al); r.v += e * .8; } else { r.v = Math.max(0, r.v - e); c.u += e * .8 * Math.sign(al); } c.hit = Math.max(c.hit, Math.min(1, dv / 9)); } const m = px * .5 * (front ? 1 : -1); r.prog += m; c.x -= c.tx * m; c.z -= c.tz * m; }
+      const hitBy = (v, nx, nz) => { if (v > 2.5 && (!c.impact || v > c.impact.v)) c.impact = { v, nx, nz, sp: Math.hypot(c.u, c.v), car: r }; };
+      if (pd < px * .55) { const s = Math.sign(b) || 1, push = pd * .5; hitBy(Math.abs(c.v) * .8 + Math.abs(r.vd) * .4, -c.tz * s, c.tx * s); r.d = cl(r.d + s * push, -RAIL + 1, RAIL - 1); r.vd += s * 1.6; c.x += c.tz * s * push; c.z -= c.tx * s * push; c.v += s * .7 * Math.sign(al); c.u *= .998; c.hit = Math.max(c.hit, .25); }
+      else { const front = a > 0, dv = front ? cu * al - r.v : r.v - cu * al; if (dv > 0) { hitBy(front ? dv : dv * .5, c.tx * (front ? 1 : -1), c.tz * (front ? 1 : -1)); const e = dv * .62; if (front) { c.u -= e * Math.sign(al); r.v += e * .8; } else { r.v = Math.max(0, r.v - e); c.u += e * .8 * Math.sign(al); } c.hit = Math.max(c.hit, Math.min(1, dv / 9)); } const m = px * .5 * (front ? 1 : -1); r.prog += m; c.x -= c.tx * m; c.z -= c.tz * m; }
     }
   }
   pose(dt, night) {

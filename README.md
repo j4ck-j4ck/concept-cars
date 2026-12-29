@@ -2,8 +2,10 @@
 
 Showroom 3D e simulatore di guida di un'auto inventata, nel browser. Fatto con [Three.js](https://threejs.org), senza passaggi di build.
 
-- **Garage**: sei modelli originali, configurabili (vernice, cerchi, alettone, livrea, interni), con i paesaggi delle piste come sfondo.
+- **Garage**: sei modelli originali, configurabili (vernice, nove cerchi, gomme, alettone, livrea, interni), con i paesaggi delle piste come sfondo.
 - **Guida**: sei circuiti, guida libera o gara di 3 giri contro cinque avversari, giorno e notte, pioggia e nevicata.
+- **Incidenti**: ammaccature, pezzi che si staccano, esplosione con fuoco e scintille; oppure modalità invincibile.
+- **Suoni**: menu con un volume separato per motore, avversari, pioggia, vento, gomme e urti.
 - **Telefono**: comandi touch, sterzo a frecce o volante, gas automatico.
 
 ## Avvio in locale
@@ -27,7 +29,7 @@ Poi apri http://localhost:8000. Serve la connessione: Three.js e il carattere ar
 | C | visuale |
 | N | notte |
 | T | pioggia o neve |
-| R | rimetti in strada |
+| R | rimetti in strada (in guida libera ripara anche l'auto) |
 | P | riquadro dei pedali |
 | M | audio |
 | Esc | pausa |
@@ -39,7 +41,7 @@ Poi apri http://localhost:8000. Serve la connessione: Three.js e il carattere ar
 - `js/models.js`, `js/body.js`: modelli e carrozzeria
 - `js/world.js`, `js/town.js`, `js/nodes.js`, `js/track.js`: circuiti e paesaggi
 - `js/pbr.js`, `js/post.js`, `js/weather.js`: materiali, effetti, meteo
-- `js/physics.js`, `js/race.js`, `js/sound.js`: dinamica, avversari, audio
+- `js/physics.js`, `js/race.js`, `js/damage.js`, `js/sound.js`: dinamica, avversari, incidenti, audio
 
 ## Crediti
 

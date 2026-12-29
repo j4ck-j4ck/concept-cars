@@ -28,6 +28,7 @@ export function materials() {
   const gold = { color: '#d0a866', metalness: 1, roughness: .24 };
   return {
     stripe: P({ color: '#0c0d0e', roughness: .34, metalness: .2, clearcoat: 1, clearcoatRoughness: .03, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    lip: P({ color: '#d0a866', metalness: 1, roughness: .2 }), line: new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: .75, visible: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     paint: P({ color: '#123b31', metalness: .55, roughness: .36, clearcoat: 1, clearcoatRoughness: .025}),
     gold: P(gold), goldDS: P({ ...gold, roughness: .3, side: D }), rim: P({ ...gold, clearcoat: .5, clearcoatRoughness: .1, side: D }), rimIn: P({ color: '#5a4522', metalness: 1, roughness: .42, side: D }), nut: P({ color: '#1b1c1e', metalness: .8, roughness: .3, clearcoat: 1, side: D, flatShading: true }), disc: P({ color: '#a3a6aa', metalness: 1, roughness: .28, side: D }),
     gloss: P({ color: '#08090a', roughness: .16, clearcoat: 1, clearcoatRoughness: .03, side: D }),
