@@ -34,7 +34,7 @@ export function buildDriver(M, root, cabin) {
   });
     // --- braccia
   const arms = hands.map(({ s }) => ({ s, sh: V(-.335, .815, -.385 + .215 * s), up: bone([[0, .056], [.12, .058], [.5, .050], [.9, .043], [1, .041]], M.suit), fo: bone([[0, .041], [.18, .044], [.55, .037], [.88, .0325], [1, .0345]], M.suit), el: ball(.0425, M.suit), ba: mk(lathe([[-.009, .0405], [-.007, .0415], [.007, .0412], [.009, .0400]], 36), M.shoe, g) }));
-  arms.forEach(a => ball(.066, M.suit).position.copy(a.sh));
+  const shB = arms.map(a => { const b = ball(.066, M.suit); b.position.copy(a.sh); return b; });
   // --- gambe: anca, ginocchio, caviglia, piede
   const leg = s => ({ s, hip: V(-.17, .455, -.385 + .095 * s), kn: V(.275, .505, -.385 + .125 * s), th: bone([[0, .088], [.25, .086], [.7, .070], [1, .062]], M.suit), shn: bone([[0, .060], [.22, .061], [.6, .048], [1, .037]], M.suit), k: ball(.0635, M.suit), foot: new THREE.Group(), x: 0 }), legs = [leg(1), leg(-1)];
   for (const l of legs) { put(l.th, l.hip, l.kn); l.k.position.copy(l.kn); g.add(l.foot); // scarpa da guida, suola lungo x
@@ -47,7 +47,11 @@ export function buildDriver(M, root, cabin) {
   const visor = new THREE.SphereGeometry(.1445, 40, 16, Math.PI - .98, 1.96, 1.06, .72); visor.scale(1.07, 1, .915); mk(visor, M.gloss, hel); const st1 = new THREE.SphereGeometry(.1435, 8, 40, 0, .16, 0, Math.PI * .5); for (const [r, dz] of [[-.08, .016], [-.08, -.016]]) { const t = new THREE.TorusGeometry(.1425, .0045, 8, 60, Math.PI * .86); t.scale(1.06, 1, 1); const o = mk(t, M.goldDS, hel); o.position.z = dz; o.rotation.z = .35; }
   const all = []; g.traverse(o => o.isMesh && all.push(o)); hands.forEach(h => h.grip.traverse(o => o.isMesh && all.push(o)));
   const T1 = V(), T2 = V(), T3 = V(), pole = V(); let gas = 0, brk = 0, side = 0;
-  const api = { group: g, hands, meshes: all, outside: out, set visible(v) { g.visible = v; hands.forEach(h => h.grip.visible = v); },
+  const api = { group: g, hands, meshes: all, outside: out,
+    // per il volo: articolazioni nello spazio dell'auto (stessa scala della scena), pezzi rigidi e ossa
+    joints() { const w = p => root.localToWorld(p.clone()), wr = hands.map(h => h.wr.getWorldPosition(V())), z = -.385; return [w(V(-.215, .45, z + .10)), w(V(-.215, .45, z - .10)), w(arms[0].sh), w(arms[1].sh), hel.getWorldPosition(V()), w(arms[0].el.position), w(arms[1].el.position), wr[0], wr[1], w(legs[0].kn), w(legs[1].kn), legs[0].foot.getWorldPosition(V()), legs[1].foot.getWorldPosition(V())]; },
+    rigid: () => [...out.children.filter(o => o !== hel).map(o => [o, 'busto']), [hel, 'testa'], [hands[0].h, 'manoR'], [hands[1].h, 'manoL'], [legs[0].foot, 'piedeR'], [legs[1].foot, 'piedeL']],
+    bones: () => [0, 1].flatMap(i => [[arms[i].up, 2 + i, 5 + i], [arms[i].fo, 5 + i, 7 + i], [arms[i].el, 5 + i, 5 + i], [shB[i], 2 + i, 2 + i], [legs[i].th, i, 9 + i], [legs[i].shn, 9 + i, 11 + i], [legs[i].k, 9 + i, 9 + i]]), set visible(v) { g.visible = v; hands.forEach(h => h.grip.visible = v); },
     // t: gas e freno 0-1, dt
     update(tg, tb, dt) {
       const k = r => 1 - Math.exp(-dt * r); gas += (tg - gas) * k(16); brk += (tb - brk) * k(18); side += ((tb > .05 && tb >= tg ? 1 : 0) - side) * k(13);
